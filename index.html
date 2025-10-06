@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Interactive Bitwise Visualizer</title>
+  <style>
+    body {
+      font-family: 'Ubuntu', sans-serif;
+      background: #12121c;
+      color: #e2e2e2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+    input, select {
+      background: #1f1f2f;
+      border: 1px solid #3a3a4a;
+      color: #fff;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .binary {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      background: #1b1b2b;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      min-width: 400px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .bit {
+      padding: 2px;
+      border-radius: 3px;
+    }
+    .changed1 {
+      background-color: #56d68133;
+      color: #56d681;
+    }
+    .changed0 {
+      background-color: #f86e6e33;
+      color: #f86e6e;
+    }
+    h2 {
+      color: #56d681;
+    }
+  </style>
+</head>
+<body>
+  <h2>🔢 Interactive Bitwise Visualizer</h2>
+
+  <div>
+    <label>A: <input id="a" type="number" value="5" /></label>
+    <label>B: <input id="b" type="number" value="3" /></label>
+  </div>
+
+  <div>
+    <label>Operator:
+      <select id="op">
+        <option value="|">| (OR)</option>
+        <option value="&">& (AND)</option>
+        <option value="^">^ (XOR)</option>
+        <option value=">>">>> (Right Shift)</option>
+        <option value="<<"><< (Left Shift)</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    const output = document.getElementById('output');
+    const inputs = document.querySelectorAll('#a, #b, #op');
+
+    const padBits = (n) => n.toString(2).padStart(8, '0').slice(-8);
+
+    function colorBits(a, b, result, op) {
+      const bitsA = padBits(a);
+      const bitsB = padBits(b);
+      const bitsR = padBits(result & 0xFF);
+
+      let bitsColored = '';
+      for (let i = 0; i < bitsR.length; i++) {
+        const bitA = bitsA[i];
+        const bitR = bitsR[i];
+
+        // Green if bit changed from 0 → 1, red if changed from 1 → 0
+        if (bitA !== bitR) {
+          bitsColored += `<span class="bit ${bitR === '1' ? 'changed1' : 'changed0'}">${bitR}</span>`;
+        } else {
+          bitsColored += `<span class="bit">${bitR}</span>`;
+        }
+      }
+
+      return { bitsA, bitsB, bitsColored };
+    }
+
+    function update() {
+      const a = Number(document.getElementById('a').value);
+      const b = Number(document.getElementById('b').value);
+      const op = document.getElementById('op').value;
+
+      let result;
+      switch (op) {
+        case '|': result = a | b; break;
+        case '&': result = a & b; break;
+        case '^': result = a ^ b; break;
+        case '>>': result = a >> b; break;
+        case '<<': result = a << b; break;
+      }
+
+      const { bitsA, bitsB, bitsColored } = colorBits(a, b, result, op);
+
+      output.innerHTML = `
+        <div class="binary">A: <span>${bitsA}</span> (${a})</div>
+        <div class="binary">B: <span>${bitsB}</span> (${b})</div>
+        <div class="binary">Result (${op}): <span>${bitsColored}</span> (${result})</div>
+      `;
+    }
+
+    inputs.forEach(el => el.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
